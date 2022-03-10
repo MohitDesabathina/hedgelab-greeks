@@ -8,3 +8,19 @@ def call(s,t,v):
     pdf=np.exp(-d*d/2)/np.sqrt(2*np.pi)
     return s*ndtr(d)-100*ndtr(d-a),ndtr(d),pdf/(s*a),s*pdf*np.sqrt(t)
 
+def estimate(seed,n=100000):
+    z=np.random.default_rng(seed).standard_normal(n)
+    s,v,t=100.,.2,.25
+    a=v*np.sqrt(t)
+    terminal=s*np.exp(a*z-a*a/2)
+    payoff=np.maximum(terminal-100,0)
+    u=t-1/252
+    interim=s*np.exp(v*np.sqrt(u)*z-v*v*u/2)
+    pw=[(terminal>100)*terminal/s,call(interim,t-u,v)[2]*(interim/s)**2,
+        (terminal>100)*terminal*(np.sqrt(t)*z-v*t)]
+    lr=[payoff*z/(s*a),payoff*(z*z-1-a*z)/(s*a)**2,payoff*((z*z-1)/v-z*np.sqrt(t))]
+    rows=[]
+    for name,x,y,val in zip(['Delta','Gamma','Vega'],pw,lr,call(s,t,v)[1:]):
+        rows.append([name,val,x.mean(),x.std(ddof=1)/np.sqrt(n),y.mean(),y.std(ddof=1)/np.sqrt(n)])
+    return pd.DataFrame(rows,columns=['Greek','Analytic','Pathwise','PW SE','Likelihood','LR SE']).set_index('Greek')
+
