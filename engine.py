@@ -24,3 +24,22 @@ def estimate(seed,n=100000):
         rows.append([name,val,x.mean(),x.std(ddof=1)/np.sqrt(n),y.mean(),y.std(ddof=1)/np.sqrt(n)])
     return pd.DataFrame(rows,columns=['Greek','Analytic','Pathwise','PW SE','Likelihood','LR SE']).set_index('Greek')
 
+def paths(seed,n,model):
+    if model not in ('GBM','Heston','Jumps'):
+        raise ValueError
+    rng=np.random.default_rng(seed)
+    v=np.full((64,n),.04)
+    z=rng.normal(size=(63,n))
+    dt=1/252
+    if model=='Heston':
+        shock=-.6*z+.8*rng.normal(size=z.shape)
+        for i in range(63):
+            v[i+1]=np.maximum(v[i]+2*(.04-v[i])*dt+.32*np.sqrt(v[i]*dt)*shock[i],0)
+    move=np.sqrt(v[:-1]*dt)*z-.5*v[:-1]*dt
+    if model=='Jumps':
+        count=rng.poisson(2*dt,size=z.shape)
+        move+=-.04*count+.1*np.sqrt(count)*rng.normal(size=z.shape)-2*dt*np.expm1(-.04+.005)
+    return np.vstack((np.full(n,100.),100*np.exp(move.cumsum(0)))),np.maximum(np.sqrt(v),.05)
+
+names=['Delta','Band','Delta + gamma','Delta + vega','All three']
+
