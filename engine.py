@@ -43,3 +43,17 @@ def paths(seed,n,model):
 
 names=['Delta','Band','Delta + gamma','Delta + vega','All three']
 
+def ratios(g,h,a,b):
+    # Option dollar gamma-to-vega conversion differs by expiry.
+    det=a[2]*b[3]-a[3]*b[2]
+    def divide(x,d):
+        return np.divide(x,d,where=abs(d)>1e-10,out=np.zeros_like(g))
+    zero=g*0
+    q=np.stack([zero,zero,divide(g,a[2]),divide(h,a[3]),divide(g*b[3]-h*b[2],det)])
+    r=np.stack([zero]*4+[divide(h*a[2]-g*a[3],det)])
+    flags=(abs(q)>8)|(abs(r)>8)
+    flags[2]|=abs(a[2])<=1e-10
+    flags[3]|=abs(a[3])<=1e-10
+    flags[4]|=abs(det)<=1e-10
+    return q.clip(-8,8),r.clip(-8,8),flags
+
