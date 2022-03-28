@@ -57,3 +57,35 @@ def ratios(g,h,a,b):
     flags[4]|=abs(det)<=1e-10
     return q.clip(-8,8),r.clip(-8,8),flags
 
+def simulate(seed=16,fee=5,every=3,model="GBM",n=2000):
+    if not 1<=every<=63 or fee<0:
+        raise ValueError
+    s,v=paths(seed,n,model)
+    x,q,r,stock,opt,cost,flags=np.zeros((7,5,n))
+    rate=fee/10000
+    for i in range(64):
+        spot=s[i]
+        t=(63-i)/252
+        a=call(spot,t+.125,v[i])
+        b=call(spot,t+.5,v[i])
+        if i:
+            stock+=x*(spot-s[i-1])
+            opt+=q*(a[0]-pa)+r*(b[0]-pb)
+        pa,pb=a[0],b[0]
+        if i==63:
+            cost+=rate*(abs(x)*spot+abs(q)*pa+abs(r)*pb)
+            break
+        if i%every:
+            continue
+        _,delta,g,h=call(spot,t,v[i])
+        nq,nr,alert=ratios(g,h,a,b)
+        flags+=alert
+        nx=delta-nq*a[1]-nr*b[1]
+        width=np.cbrt(1.5*rate*g*g*spot)
+        nx[1]=np.clip(x[1],delta-width,delta+width)
+        cost+=rate*(abs(nx-x)*spot+abs(nq-q)*pa+abs(nr-r)*pb)
+        x,q,r=nx,nq,nr
+    short=call(100,.25,.2)[0]-np.maximum(s[-1]-100,0)
+    return {'Liability':np.broadcast_to(short,stock.shape),'Stock':stock,'Options':opt,
+        'Fees':-cost,'Net':short+stock+opt-cost,'Guard events':flags}
+
