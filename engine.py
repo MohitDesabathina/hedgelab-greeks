@@ -89,3 +89,7 @@ def simulate(seed=16,fee=5,every=3,model="GBM",n=2000):
     return {'Liability':np.broadcast_to(short,stock.shape),'Stock':stock,'Options':opt,
         'Fees':-cost,'Net':short+stock+opt-cost,'Guard events':flags}
 
+def summary(data):
+    net=data['Net']
+    return pd.DataFrame({'Mean':net.mean(1),'Error SD':net.std(1,ddof=1),'5th percentile':np.percentile(net,5,axis=1),
+        'Cost':-data['Fees'].mean(1),'Guard events':data['Guard events'].sum(1)},index=names)
