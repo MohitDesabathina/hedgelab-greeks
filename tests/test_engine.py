@@ -21,3 +21,13 @@ def test_ratios():
     assert np.allclose((q*a[3]+r*b[3])[[3,4]],h)
     assert ratios(g,h,a,a)[2][4,0]
 
+@pytest.mark.parametrize("model",['GBM','Heston','Jumps'])
+def test_books(model):
+    a=simulate(model=model,n=300,fee=0)
+    b=simulate(model=model,n=300,fee=10)
+    assert np.allclose(a['Net'][0],a['Net'][1])
+    assert (b['Fees']<0).all()
+    assert np.allclose(sum(b[k] for k in ('Stock','Options','Liability','Fees')),b['Net'])
+    assert np.allclose(a['Net'][0]+b['Fees'][0],b['Net'][0])
+    assert np.isfinite(summary(b)).all().all()
+
