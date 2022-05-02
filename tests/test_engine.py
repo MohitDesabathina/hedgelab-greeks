@@ -31,3 +31,7 @@ def test_books(model):
     assert np.allclose(a['Net'][0]+b['Fees'][0],b['Net'][0])
     assert np.isfinite(summary(b)).all().all()
 
+def test_discrete():
+    assert simulate(every=1)['Net'][0].std()<simulate(every=21)['Net'][0].std()
+    with pytest.raises(ValueError):
+        simulate(every=0)
