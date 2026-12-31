@@ -2,7 +2,11 @@
 
 Compare five hedging policies on the same simulated paths. The experiment isolates the effect of rebalancing and adding gamma or vega hedges by measuring paired differences in replication error.
 
-[Implementation](engine.py) · [Tests](tests/test_comparison.py) · [Specification](SPEC.md) · [Screenshot](docs/light.png)
+[Implementation](engine.py) · [Tests](tests/test_comparison.py) · [Specification](SPEC.md) · [Screenshot](docs/light.png) · [CI runs](https://github.com/MohitDesabathina/hedgelab-greeks/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/hedgelab-greeks/blob/d46d8831adce8b5f22a5dfdade4002ffb532cc95/tests/test_comparison.py#L5) · Swap the reference strategy and check that the paired confidence interval reverses direction.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Select a reference policy to compare absolute net replication errors on identical paths. The CSV records settings and reference. Student t intervals use the paired differences across independent paths. They omit model risk and multiple comparison adjustments. Switching policies reuses the current session's simulation.
 
@@ -19,7 +23,3 @@ Only save synthetic settings. Settings live in .runtime/scenario.db. Keep the lo
 Choose model 1 (GBM), 2 (Heston) or 3 (compensated jumps). Compare mean, net SD and left tail after changing costs and interval. Download individual paths for attribution. One short 100-strike call, spot 100, 20% starting volatility, 63/252 years. Auxiliary ATM-at-inception calls live another .125 and .5 years. Charge proportional cost on stock and option premium turnover including close. The band clips the previous stock position to the delta interval. Other strategies target neutral exposures subject to eight units per hedge option. Guard events indicate clipping or singular solves.
 
 Reference Greeks always use GBM. Gamma differentiates the one-day conditional call twice after simulating the previous 62 days. Likelihood scores use the terminal lognormal density. The Heston scheme floors simulated variance at zero and marking volatility at 5%. Model marks ignore stochastic and jump premia.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
