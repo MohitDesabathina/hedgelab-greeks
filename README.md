@@ -4,7 +4,7 @@ Compare five hedging policies on the same simulated paths. The experiment isolat
 
 [Implementation](engine.py) · [Tests](tests/test_comparison.py) · [Specification](SPEC.md) · [Screenshot](docs/light.png) · [CI runs](https://github.com/MohitDesabathina/hedgelab-greeks/actions/workflows/ci.yml)
 
-[Regression test](https://github.com/MohitDesabathina/hedgelab-greeks/blob/d46d8831adce8b5f22a5dfdade4002ffb532cc95/tests/test_comparison.py#L5) · Swap the reference strategy and check that the paired confidence interval reverses direction.
+[Regression test](https://github.com/MohitDesabathina/hedgelab-greeks/blob/d46d8831adce8b5f22a5dfdade4002ffb532cc95/tests/test_comparison.py#L5) · After swapping the reference strategy, the test compares the new upper 95% confidence bound with the negative of the original lower bound.
 
 > **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
